@@ -253,25 +253,8 @@ table.plan td.paid input[data-b="pc"]{text-decoration:line-through;color:var(--m
 table.plan td.paid{background:color-mix(in srgb,var(--inc) 8%,transparent)}
 table.plan tr.pdrow td,table.plan tr.pdrow th{font-weight:600;font-size:12px}
 
-.stktools{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.stktools summary{cursor:pointer;font-weight:600}
 .up{color:var(--good)}.dn{color:var(--bad)}
-.stkhd{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}.stksum{padding:6px 0 10px;font-size:18px;font-variant-numeric:tabular-nums}.stksum b{font-size:22px}
-.stkit{display:grid;grid-template-columns:1fr auto auto;gap:14px;padding:12px 0;border-top:1px solid var(--line);align-items:center;font-variant-numeric:tabular-nums}.stkit b{font-size:17px;display:block}.stkit small{display:block;color:var(--muted);margin-top:2px}.stkit .m,.stkit .r{text-align:right}.stkit .r small{color:inherit;opacity:.85}
-#stkcard input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand)}
 
-.hero{background:linear-gradient(135deg,#2f66c9,#1c3a78);color:#fff;border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
-.hero .note{color:rgba(255,255,255,.82)}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.hero-val{font-family:var(--f-head);font-size:clamp(30px,7vw,44px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0 2px}
-.hero-sub{opacity:.92}.hero-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25)}
-.hero-row small{display:block;opacity:.8}.hero-row b{font-size:17px;font-variant-numeric:tabular-nums}.hero .up{color:#b6f5b0}.hero .dn{color:#ffc4c4}
-.hero button.b{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.4)}.hero button.b:hover{background:rgba(255,255,255,.26)}
-.hero-st{margin-top:10px;font-size:12.5px;opacity:.8}
-.manage>summary{cursor:pointer;font-weight:600;padding:12px 16px;list-style:none}.manage>summary::-webkit-details-marker{display:none}.manage[open]>summary{border-bottom:1px solid var(--line)}
-.mg-sec{margin-bottom:18px}.mg-sec h3{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--ink-2)}
-h2.sect{font-family:var(--f-head);font-size:16px;font-weight:700;margin-top:8px;color:var(--ink-2)}
-.stkit .l{display:flex;align-items:center;gap:12px}.av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px;background:hsl(var(--h) 60% 90%);color:hsl(var(--h) 45% 28%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .av{background:hsl(var(--h) 30% 24%);color:hsl(var(--h) 70% 86%)}}
-:root[data-theme="dark"] .av{background:hsl(var(--h) 30% 24%);color:hsl(var(--h) 70% 86%)}
 
 .mview{display:flex;flex-direction:column;gap:12px}
 .mnav{display:flex;gap:8px;align-items:center}.mnav select{flex:1;font-size:16px;font-weight:600;min-height:44px;text-align:center}.mnav .b{min-width:48px;min-height:44px;font-size:20px}
@@ -445,7 +428,7 @@ function planTotals(S,y){
   return t;
 }
 /* Investments: invested (buy - sell) over all years switched on, latest entered value by date */
-function investTable(S,live){
+function investTable(S){
   const on=y=>S.settings.invYears[y]!==false;
   const list=S.tx.filter(t=>t.type==='invest'&&(yOf(t)==null||on(yOf(t))));
   const names=[];
@@ -455,8 +438,7 @@ function investTable(S,live){
     const invested=sum(l.filter(t=>t.side!=='ขาย').map(t=>t.amount))-sum(l.filter(t=>t.side==='ขาย').map(t=>t.amount));
     const vals=S.pf.filter(p=>norm(p.name)===norm(n)&&p.value!=null).map((p,i)=>({p,i}))
       .sort((a,b)=>((a.p.date||'')<(b.p.date||'')?-1:(a.p.date||'')>(b.p.date||'')?1:a.i-b.i));
-    const lv=live&&live[norm(n)];
-    const cur=lv!=null?lv:(vals.length?vals[vals.length-1].p.value:null);
+    const cur=vals.length?vals[vals.length-1].p.value:null;
     return {name:n,invested,current:cur,gain:cur==null?null:cur-invested};
   });
   const withVal=rows.filter(r=>r.current!=null);
@@ -773,7 +755,6 @@ function viewDash(){
   const prevOf=k=>groupTable(S,k,pyr,pm).tot.actual;
   return `<div class="stack">
   <div class="banner">Dashboard Budget รายรับ รายจ่าย</div>
-  ${stockStrip()}
   <div class="ctl"><label>เลือกปี <select id="selYear" data-b="sel" data-key="year">${yearOpts(y)}</select></label>
   <label>เลือกเดือน <select id="selMonth" data-b="sel" data-key="month">${monthOpts(S.settings.month,'ทั้งปี','ทั้งปี')}</select></label></div>
   <div class="kpis">
@@ -804,7 +785,6 @@ function summaryTable(y){
   <tr class="sum"><td></td><td>รวมทั้งปี</td><td class="n">${fmt(ys.tot.inc)}</td><td class="n">${fmt(ys.tot.exp)}</td><td class="n">${fmt(ys.tot.inv)}</td><td class="n">${pct(ys.tot.pct)}</td></tr></tbody></table></div>`;
 }
 function afterDash(){
-  stocksAfter();
   if(!dashCtx)return;
   drawPie('pie-income',dashCtx.gi.items);drawPie('pie-expense',dashCtx.ge.items);drawPie('pie-invest',dashCtx.gv.items);
   drawMonthly('monthly',dashCtx.y);
@@ -1073,250 +1053,10 @@ function updateRecTotals(){
 }
 
 /* ---------- VIEW: investments ---------- */
-/* ---------- US stocks (live quotes via Finnhub, key kept only in this browser) ---------- */
-let quotes={},qBusy=false,qErr='',qAt=0,fxAuto=0;
-const fxRate=()=>{const m=parseFloat(S.settings.fxManual);return isFinite(m)&&m>0?m:fxAuto;};
-const thb=n=>(n==null||!isFinite(n))?'':'฿'+Math.round(n).toLocaleString('en-US');
-const fhKey=()=>{try{return localStorage.getItem('mp:fh')||'';}catch(e){return '';}};
-function stocks(){if(!Array.isArray(S.settings.stocks))S.settings.stocks=[];return S.settings.stocks;}
-const usd=n=>(n==null||!isFinite(n))?'-':'$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const pctS=n=>(n==null||!isFinite(n))?'-':(n>=0?'+':'')+(n*100).toFixed(2)+'%';
-function stkCalc(s){
-  const q=quotes[s.sym],u=parseFloat(s.units),c=parseFloat(s.cost);
-  const price=q&&q.c>0?q.c:null,hasU=isFinite(u)&&u>0,hasC=isFinite(c)&&c>0;
-  const val=price!=null&&hasU?price*u:null,cost=hasU&&hasC?c*u:null;
-  const pl=val!=null&&cost!=null?val-cost:null;
-  return {price,dp:price!=null&&q.dp!=null?q.dp/100:null,val,cost,pl,plp:pl!=null?pl/cost:null,err:q&&q.err};
-}
-const upDn=n=>n==null?'':(n>=0?'up':'dn');
-function stkTotals(list){
-  let val=0,cost=0,pl=0,any=false;
-  (list||stocks()).forEach(s=>{const c=stkCalc(s);if(c.val!=null){any=true;val+=c.val;}if(c.val!=null&&c.cost!=null){cost+=c.cost;pl+=c.pl;}});
-  return {val:any?val:null,pl:any&&cost>0?pl:null,plp:any&&cost>0?pl/cost:null};
-}
-function stkStatus(){
-  if(!fhKey())return 'ยังไม่ได้ใส่ API key';
-  if(qBusy)return 'กำลังดึงราคา…';
-  if(qErr)return qErr;
-  if(qAt)return 'อัปเดตล่าสุด '+new Date(qAt).toLocaleTimeString('th-TH');
-  return 'ยังไม่ได้ดึงราคา';
-}
-function stkRow(s){
-  const c=stkCalc(s),id=s.id;
-  return `<tr><td><input type="checkbox" data-b="stk" data-f="watch" data-id="${id}" ${s.watch?'checked':''} title="ติดตามบนแดชบอร์ด" aria-label="ติดตามบนแดชบอร์ด"></td>
-  <td><input type="text" value="${h(s.sym||'')}" placeholder="เช่น AAPL" data-b="stk" data-f="sym" data-id="${id}" aria-label="สัญลักษณ์หุ้น" style="width:92px;text-transform:uppercase"></td>
-  <td><input type="number" step="any" value="${s.units==null?'':s.units}" data-b="stk" data-f="units" data-id="${id}" aria-label="จำนวนหุ้น" style="width:90px"></td>
-  <td><input type="number" step="any" value="${s.cost==null?'':s.cost}" data-b="stk" data-f="cost" data-id="${id}" aria-label="ราคาทุนเฉลี่ยต่อหุ้น (USD)" style="width:90px"></td>
-  <td class="n" data-sk="${id}:price">${c.err?h(c.err):usd(c.price)}</td><td class="n ${upDn(c.dp)}" data-sk="${id}:dp">${pctS(c.dp)}</td>
-  <td class="n" data-sk="${id}:val">${usd(c.val)}</td><td class="n ${upDn(c.pl)}" data-sk="${id}:pl">${c.pl==null?'-':(c.pl>=0?'+':'')+usd(c.pl)}</td><td class="n ${upDn(c.plp)}" data-sk="${id}:plp">${pctS(c.plp)}</td>
-  <td><button class="ico" data-act="delstk" data-id="${id}" title="ลบ">×</button></td></tr>`;
-}
-let stkTool='v',lastHistSave=0;
-function stkDay(){let pl=0,val=0,any=false;stocks().forEach(s=>{const q=quotes[s.sym],u=parseFloat(s.units);if(q&&q.c>0&&q.d!=null&&u>0){any=true;pl+=q.d*u;val+=q.c*u;}});
-  return any?{pl,pct:val-pl>0?pl/(val-pl):null}:null;}
-function stkHeroHtml(){
-  const T=stkTotals(),rate=fxRate(),d=stkDay();
-  let cost=0;stocks().forEach(s=>{const c=stkCalc(s);if(c.val!=null&&c.cost!=null)cost+=c.cost;});
-  const sg=n=>(n>=0?'+':'')+usd(n);
-  if(!stocks().length)return `<div class="hero-top"><span class="note">พอร์ตหุ้นสหรัฐ</span></div><div class="hero-val">ยังไม่มีหุ้น</div><div class="hero-sub">เปิด “จัดการหุ้น” ด้านล่าง แล้วเพิ่มหรือนำเข้าจาก Dime</div><div class="hero-st"><span data-sk="status">${h(stkStatus())}</span></div>`;
-  return `<div class="hero-top"><span class="note">มูลค่าพอร์ตหุ้นสหรัฐ (USD)</span><button class="b" data-act="stkrefresh">↻ รีเฟรช</button></div>
-  <div class="hero-val">${T.val==null?'-':usd(T.val)}</div>
-  <div class="hero-sub">${rate&&T.val!=null?'≈ '+thb(T.val*rate)+' · 1 USD = '+rate.toFixed(2)+' บาท':(T.val==null?'ยังไม่มีราคา — ใส่ API key แล้วกดรีเฟรช':'')}</div>
-  <div class="hero-row"><div><small>เปลี่ยนแปลงวันนี้</small><b class="${d?upDn(d.pl):''}">${d?sg(d.pl)+(d.pct!=null?' ('+pctS(d.pct)+')':''):'-'}</b></div>
-  <div><small>กำไร/ขาดทุนรวม</small><b class="${upDn(T.pl)}">${T.pl==null?'-':sg(T.pl)+' ('+pctS(T.plp)+')'}</b></div>
-  <div><small>ต้นทุนรวม</small><b>${cost>0?usd(cost):'-'}</b></div></div>
-  <div class="hero-st"><span data-sk="status">${h(stkStatus())}</span> · อัปเดตอัตโนมัติทุก 1 นาทีขณะเปิดหน้านี้ (ฟรี จึงไม่ใช่เรียลไทม์จริง · ตลาดปิดเป็นราคาปิดล่าสุด)</div>`;
-}
-function stockHero(){return `<section class="hero" id="stkhero">${stkHeroHtml()}</section>`;}
-function stockListCard(){
-  if(!stocks().length)return '';
-  return `<section class="card"><div class="hd"><h2>หุ้นในพอร์ต</h2><span class="note">ติ๊ก “ดู” ในส่วนจัดการหุ้น เพื่อให้ขึ้นที่แดชบอร์ด</span></div><div class="bd"><div id="stklist" class="stklist"></div></div></section>`;
-}
-function stockManage(){
-  const has=!!fhKey(),open=(!stocks().length||!has)?'open':'';
-  const tab=(k,l)=>`<button class="b${stkTool===k?' pri':''}" data-act="stktool" data-t="${k}">${l}</button>`;
-  return `<details class="card manage" id="stkmanage" ${open}><summary>⚙ จัดการหุ้น · เพิ่ม / นำเข้า / ซื้อเพิ่ม / ตั้งค่า</summary><div class="bd">
-  <div class="mg-sec"><h3>1) ตั้งค่า</h3><div class="ctl"><label>Finnhub API key <input type="password" id="fhkey" autocomplete="off" placeholder="${has?'บันทึกแล้ว (ใส่ใหม่เพื่อเปลี่ยน)':'วาง API key ที่นี่'}" style="min-width:230px"></label>
-   <label>อัตรา USD→บาท <input type="number" step="any" id="fxm" value="${S.settings.fxManual==null?'':S.settings.fxManual}" placeholder="อัตโนมัติ" style="width:100px"></label>
-   <label>ชื่อพอร์ตในตารางลงทุน <input type="text" id="stkport" value="${h(stkPortName())}" style="width:130px"></label></div>
-   <div class="note" style="margin-top:6px">ขอ key ฟรีที่ <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io</a> · key เก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ขึ้น GitHub ต้องใส่แยกแต่ละเครื่อง · ชื่อพอร์ตต้องตรงกับชื่อรายการลงทุนที่บันทึกไว้ (เช่น Dime)</div></div>
-  <div class="mg-sec"><h3>2) เพิ่ม / นำเข้า</h3><div class="ctl" style="gap:6px;margin-bottom:10px">${tab('v','★ จากหน้ารายการ Dime')}${tab('n','รู้จำนวนหุ้นและทุน')}${tab('one','เพิ่มทีละตัว')}${tab('buy','ซื้อเพิ่ม (เฉลี่ยทุน)')}</div>
-   <div data-tool="v" ${stkTool==='v'?'':'hidden'}><div class="note" style="margin-bottom:6px">หนึ่งบรรทัดต่อหนึ่งหุ้น: <b>สัญลักษณ์ มูลค่า(USD) กำไร/ขาดทุน(USD)</b> เช่น <code>MU 654.83 339.48</code> หรือ <code>VRT 57.25 -28.13</code> ระบบดึงราคาแล้วคำนวณจำนวนหุ้นและทุนเฉลี่ยให้ (ค่าประมาณ) · ต้องใส่ API key ก่อน</div>
-    <textarea id="stkpastev" rows="5" style="width:100%" placeholder="MU 654.83 339.48&#10;VRT 57.25 -28.13"></textarea><div style="margin:6px 0"><button class="b pri" data-act="stkcheckv">ดึงราคาและตรวจสอบ</button></div><div id="stkprev2"></div></div>
-   <div data-tool="n" ${stkTool==='n'?'':'hidden'}><div class="note" style="margin-bottom:6px">หนึ่งบรรทัดต่อหนึ่งหุ้น: <b>สัญลักษณ์ จำนวนหุ้น ทุนเฉลี่ย/หุ้น(USD)</b> เช่น <code>AAPL 10.5 150.25</code> · หุ้นที่มีอยู่แล้วจะถูกอัปเดต ไม่เพิ่มซ้ำ</div>
-    <textarea id="stkpaste" rows="5" style="width:100%" placeholder="AAPL 10.5 150.25&#10;NVDA 3 120"></textarea><div style="margin:6px 0"><button class="b pri" data-act="stkcheck">ตรวจสอบก่อนนำเข้า</button></div><div id="stkprev"></div></div>
-   <div data-tool="one" ${stkTool==='one'?'':'hidden'}><div class="note" style="margin-bottom:6px">เพิ่มแถวว่างหนึ่งแถวในตารางด้านล่าง แล้วกรอกสัญลักษณ์ จำนวนหุ้น และทุนเฉลี่ย</div><button class="b pri" data-act="addstk">+ เพิ่มหุ้น</button></div>
-   <div data-tool="buy" ${stkTool==='buy'?'':'hidden'}><div class="ctl"><label>หุ้น <select id="buysym">${stocks().filter(s=>s.sym).map(s=>`<option>${h(s.sym)}</option>`).join('')}</select></label>
-    <label>จำนวนหุ้นที่ซื้อ <input type="number" step="any" id="buyu" style="width:100px"></label><label>ราคาที่ซื้อ/หุ้น ($) <input type="number" step="any" id="buyp" style="width:100px"></label>
-    <button class="b pri" data-act="stkbuy">บันทึกการซื้อ</button></div><div class="note" id="buymsg" style="margin-top:6px"></div></div></div>
-  <div class="mg-sec"><h3>3) แก้ไขรายตัว</h3><div class="scroller"><table class="tx" style="min-width:760px"><thead><tr><th title="แสดงบนแดชบอร์ด">ดู</th><th>หุ้น</th><th>จำนวนหุ้น</th><th>ทุนเฉลี่ย/หุ้น ($)</th><th>ราคาล่าสุด</th><th>วันนี้</th><th>มูลค่า</th><th>กำไร/ขาดทุน</th><th>%</th><th></th></tr></thead><tbody>
-   ${stocks().map(stkRow).join('')}
-   <tr class="sum"><td colspan="6">รวม</td><td class="n" data-sk="tot:val">-</td><td class="n" data-sk="tot:pl">-</td><td class="n" data-sk="tot:plp">-</td><td></td></tr></tbody></table></div>
-   ${stocks().length?'':'<div class="empty">ยังไม่มีหุ้น เลือกวิธีเพิ่มด้านบน</div>'}</div></div></details>`;
-}
-function stkRecordHist(){
-  const T=stkTotals();if(T.val==null)return;
-  if(Object.values(quotes).some(q=>q&&q.err))return;
-  const day=new Date().toLocaleDateString('en-CA'),H=Array.isArray(S.settings.stkHist)?S.settings.stkHist:(S.settings.stkHist=[]);
-  const last=H[H.length-1],v=+T.val.toFixed(2);
-  if(last&&last.d===day){const ch=Math.abs(v-last.v)/Math.max(last.v,1);last.v=v;if(ch>0.005&&Date.now()-lastHistSave>900000){lastHistSave=Date.now();markDirty('settings');}}
-  else{H.push({d:day,v});if(H.length>800)H.splice(0,H.length-800);lastHistSave=Date.now();markDirty('settings');}
-}
-function stockHistCard(){
-  const H=S.settings.stkHist||[];
-  return `<section class="card"><div class="hd"><h2>มูลค่าพอร์ตหุ้นย้อนหลัง (USD)</h2><span class="note">เก็บยอดวันละครั้งเมื่อเปิดหน้านี้</span></div><div class="bd">${H.length>=2?'<div class="chartbox" style="height:230px"><canvas id="stkHist" aria-label="มูลค่าพอร์ตหุ้นย้อนหลัง"></canvas></div>':'<div class="empty">ยังมีข้อมูลไม่พอ ระบบจะเก็บยอดรายวันให้ กราฟจะขึ้นเมื่อมีข้อมูล 2 วันขึ้นไป</div>'}</div></section>`;
-}
-function drawStkHist(){const H=S.settings.stkHist||[];if(H.length<2||!$('#stkHist'))return;
-  mkChart('stkHist',{type:'line',data:{labels:H.map(x=>x.d),datasets:[{label:'มูลค่าพอร์ต',data:H.map(x=>x.v),borderColor:cv('--s1'),backgroundColor:cv('--s1'),borderWidth:2,pointRadius:H.length>40?0:3,tension:.25}]},
-    options:{...barOpts(),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+usd(c.parsed.y)}}}}});}
-function stockStrip(){
-  const w=stocks().filter(s=>s.watch&&s.sym);if(!w.length)return '';
-  return `<section class="card"><div class="hd"><h2>หุ้นที่ติดตาม · ราคาล่าสุด</h2><span class="note" data-sk="status">${h(stkStatus())}</span></div><div class="bd"><div id="stkdash"></div></div></section>`;
-}
-function stkPortName(){return (S.settings.stkPort||'Dime').trim();}
-function stkLive(){const rate=fxRate(),T=stkTotals();if(!rate||T.val==null)return null;const o={};o[norm(stkPortName())]=T.val*rate;return o;}
-function stkParseV(text){
-  const out=[],seen={};
-  text.split(/\r?\n/).forEach((ln,i)=>{
-    const t=ln.trim();if(!t)return;
-    const p=t.split(/[\s;]+/).filter(Boolean);
-    const sym=(p[0]||'').toUpperCase().replace(/^\$/,'');
-    const num=x=>parseFloat(String(x||'').replace(/[,+()$]|usd/gi,''));
-    const v=num(p[1]),pl=num(p[2]);let err='';
-    if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(sym))err='สัญลักษณ์ไม่ถูกต้อง';
-    else if(seen[sym])err='ซ้ำกับบรรทัด '+seen[sym];
-    else if(!(v>0))err='มูลค่าต้องมากกว่า 0';
-    else if(!isFinite(pl))err='ไม่มีตัวเลขกำไร/ขาดทุน';
-    else if(!(v-pl>0))err='ต้นทุน (มูลค่า − กำไร) ต้องมากกว่า 0';
-    if(!err)seen[sym]=i+1;
-    out.push({line:i+1,raw:t,sym,value:v,pl,err,units:null,cost:null,mode:''});
-  });
-  return out;
-}
-let stkParsed=null;
-function stkParse(text){
-  const out=[],seen={};
-  text.split(/\r?\n/).forEach((ln,i)=>{
-    const t=ln.trim();if(!t)return;
-    const p=(/[\s;]/.test(t)?t.split(/[\s;]+/):t.split(',')).map(x=>x.trim()).filter(Boolean);
-    const sym=(p[0]||'').toUpperCase().replace(/^\$/,'');
-    const u=parseFloat((p[1]||'').replace(/,/g,'')),c=parseFloat((p[2]||'').replace(/,/g,''));
-    let err='';
-    if(!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(sym))err='สัญลักษณ์ไม่ถูกต้อง';
-    else if(seen[sym])err='ซ้ำกับบรรทัด '+seen[sym];
-    else if(!(u>0))err='จำนวนหุ้นต้องมากกว่า 0';
-    else if(p[2]!=null&&p[2]!==''&&!(c>0))err='ราคาทุนไม่ถูกต้อง';
-    if(!err)seen[sym]=i+1;
-    const ex=stocks().find(s=>s.sym===sym);
-    out.push({line:i+1,raw:t,sym,units:u,cost:c>0?c:null,err,mode:err?'':(ex?'อัปเดต':'เพิ่มใหม่')});
-  });
-  return out;
-}
-function stkPreviewHtml(rows){
-  if(!rows.length)return '<div class="note">ยังไม่ได้ใส่ข้อมูล</div>';
-  const good=rows.filter(r=>!r.err).length;
-  return `<table class="tx"><thead><tr><th>บรรทัด</th><th>หุ้น</th><th>จำนวน</th><th>ทุน/หุ้น</th><th>สถานะ</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.line}</td><td>${h(r.sym||r.raw)}</td><td class="n">${r.err?'':r.units}</td><td class="n">${r.err||r.cost==null?'-':r.cost}</td><td class="${r.err?'dn':'up'}" style="text-align:left">${h(r.err||r.mode)}</td></tr>`).join('')}</tbody></table>
-  <div style="margin-top:8px"><button class="b pri" data-act="stkimport" ${good?'':'disabled'}>นำเข้า ${good} ตัวที่ถูกต้อง</button> <span class="note">${rows.length-good?'บรรทัดที่ผิดจะไม่ถูกนำเข้า · ':''}นำเข้าแล้วเลิกทำได้</span></div>`;
-}
-const SORTS={pl:['กำไรขาดทุน (%)',x=>x.c.plp],val:['มูลค่า',x=>x.c.val],dp:['เปลี่ยนแปลงวันนี้',x=>x.c.dp],sym:['ชื่อหุ้น',null]};
-function stkListHtml(onlyWatch){
-  const rate=fxRate(),key=SORTS[S.settings.stkSort]?S.settings.stkSort:'pl';
-  const lst=stocks().filter(s=>s.sym&&(!onlyWatch||s.watch)),T=stkTotals(lst);
-  const items=lst.map(s=>({s,c:stkCalc(s)}));
-  if(key==='sym')items.sort((x,y)=>x.s.sym<y.s.sym?-1:1);
-  else items.sort((x,y)=>{const a=SORTS[key][1](x),b=SORTS[key][1](y);return (b==null?-Infinity:b)-(a==null?-Infinity:a);});
-  const sumline=onlyWatch&&T.val!=null?`<div class="stksum"><b>${usd(T.val)}</b>${rate?` <span class="note">≈ ${thb(T.val*rate)}</span>`:''} <span class="${upDn(T.pl)}">${T.pl==null?'':(T.pl>=0?'+':'')+usd(T.pl)+' ('+pctS(T.plp)+')'}</span></div>`:'';
-  const rows=items.map(({s,c})=>{
-    const w=T.val>0&&c.val!=null?c.val/T.val:null,main=c.val!=null?c.val:c.price;
-    const hue=[...s.sym].reduce((x,ch)=>x*31+ch.charCodeAt(0),7)%360;
-    return `<div class="stkit"><div class="l"><span class="av" style="--h:${hue}">${h(s.sym.slice(0,2))}</span><div><b>${h(s.sym)}</b><small>${w==null?(c.err?h(c.err):'ติดตามราคา'):'◔ '+(w*100).toFixed(2)+'%'}</small></div></div>
-    <div class="m"><b>${c.err?'-':usd(main)}</b><small>${rate&&main!=null&&!c.err?'≈ '+thb(main*rate):''}</small></div>
-    <div class="r ${upDn(c.plp!=null?c.plp:c.dp)}"><b>${c.plp!=null?(c.plp>=0?'▲ ':'▼ ')+pctS(c.plp).replace('+',''):(c.dp!=null?(c.dp>=0?'▲ ':'▼ ')+pctS(c.dp).replace('+','')+' วันนี้':'-')}</b><small>${c.pl!=null?'('+(c.pl>=0?'+':'')+usd(c.pl).replace('$','')+' USD)':''}</small></div></div>`;}).join('');
-  return `<div class="stkhd"><label class="ctl">เรียงตาม <select id="stksort">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}" ${k===key?'selected':''}>${v[0]}</option>`).join('')}</select></label><span class="note">${items.length} สินทรัพย์</span></div>${sumline}${rows||''}`;
-}
-function updateStocks(){
-  const hr=$('#stkhero');if(hr)hr.innerHTML=stkHeroHtml();
-  const lb=$('#stklist');if(lb){const sel=lb.querySelector('#stksort');if(!(sel&&document.activeElement===sel))lb.innerHTML=stkListHtml();}
-  const ld=$('#stkdash');if(ld){const sel=ld.querySelector('#stksort');if(!(sel&&document.activeElement===sel))ld.innerHTML=stkListHtml(true);}
-  const set=(k,t,cls)=>$$(`[data-sk="${k}"]`).forEach(e=>{e.textContent=t;if(cls!==undefined){e.classList.remove('up','dn');if(cls)e.classList.add(cls);}});
-  stocks().forEach(s=>{const c=stkCalc(s),id=s.id;
-    set(id+':price',c.err?c.err:usd(c.price));set(id+':dp',pctS(c.dp),upDn(c.dp));set(id+':val',usd(c.val));
-    set(id+':pl',c.pl==null?'-':(c.pl>=0?'+':'')+usd(c.pl),upDn(c.pl));set(id+':plp',pctS(c.plp),upDn(c.plp));});
-  const T=stkTotals();set('tot:val',usd(T.val));set('tot:pl',T.pl==null?'-':(T.pl>=0?'+':'')+usd(T.pl),upDn(T.pl));set('tot:plp',pctS(T.plp),upDn(T.plp));
-  set('status',stkStatus());
-}
-async function fetchQuote(sym,key){
-  const r=await fetch('https://finnhub.io/api/v1/quote?symbol='+encodeURIComponent(sym)+'&token='+encodeURIComponent(key));
-  if(r.status===401||r.status===403)throw new Error('key');
-  if(r.status===429)throw new Error('limit');
-  if(!r.ok)throw new Error('http');
-  return r.json();
-}
-async function refreshQuotes(){
-  const key=fhKey(),list=[...new Set(stocks().map(s=>(s.sym||'').trim().toUpperCase()).filter(Boolean))];
-  if(!key||!list.length||qBusy){updateStocks();return;}
-  qBusy=true;qErr='';updateStocks();
-  for(const sym of list){
-    try{const j=await fetchQuote(sym,key);quotes[sym]=(j&&j.c>0)?{c:j.c,d:j.d,dp:j.dp,pc:j.pc,t:j.t}:{err:'ไม่พบสัญลักษณ์'};}
-    catch(e){qErr=e.message==='key'?'API key ไม่ถูกต้อง':e.message==='limit'?'เรียกราคาถี่เกินโควตาฟรี รอสักครู่':'ดึงราคาไม่สำเร็จ (ตรวจอินเทอร์เน็ต)';if(e.message==='key'||e.message==='limit')break;}
-  }
-  try{const r=await fetch('https://open.er-api.com/v6/latest/USD');const j=await r.json();const t=j&&j.rates&&j.rates.THB;if(t>0)fxAuto=t;}catch(e){}
-  qBusy=false;if(!qErr){qAt=Date.now();stkRecordHist();}updateStocks();
-  if(tab==='inv'&&invCtx){const lv=stkLive(),nv=lv?lv[norm(stkPortName())]:null,ov=invCtx.liveV;
-    if(nv!=null&&(ov==null||Math.abs(nv-ov)>1)&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();}
-}
-function stocksAfter(){if(fhKey()&&stocks().length&&(!qAt||Date.now()-qAt>30000))refreshQuotes();else updateStocks();}
-setInterval(()=>{if(document.visibilityState==='visible'&&(tab==='inv'||tab==='dash'))refreshQuotes();},60000);
-document.addEventListener('input',e=>{
-  const t=e.target;if(!t.dataset||t.dataset.b!=='stk')return;
-  const s=stocks().find(x=>x.id===t.dataset.id);if(!s)return;const f=t.dataset.f;
-  if(f==='watch')s.watch=t.checked;
-  else if(f==='sym'){s.sym=t.value.trim().toUpperCase();}
-  else{const v=t.value===''?null:parseFloat(t.value);s[f]=isFinite(v)?v:null;}
-  markDirty('settings');updateStocks();
-});
-document.addEventListener('change',e=>{
-  const t=e.target;if(!t.dataset)return;
-  if(t.dataset.b==='stk'&&t.dataset.f==='sym'){refreshQuotes();}
-  if(t.id==='fhkey'){try{localStorage.setItem('mp:fh',t.value.trim());}catch(x){}t.value='';qErr='';render();refreshQuotes();}
-});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='stkport'){S.settings.stkPort=t.value.trim();markDirty('settings');}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='pmsel'){planMonth=+t.value;render();}if(t.id==='stkport'&&invCtx)render();if(t.id==='stksort'){S.settings.stkSort=t.value;markDirty('settings');updateStocks();}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='fxm'){const v=parseFloat(t.value);S.settings.fxManual=isFinite(v)&&v>0?v:null;markDirty('settings');updateStocks();}});
-document.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-  if(a==='addstk'){stocks().push({id:uid('k'),sym:'',units:null,cost:null,watch:true});markDirty('settings');render();}
-  else if(a==='delstk'){removing('ลบหุ้นแล้ว',['settings'],()=>{S.settings.stocks=stocks().filter(x=>x.id!==b.dataset.id);});}
-  else if(a==='stkrefresh'){qAt=0;refreshQuotes();}
-  else if(a==='stktool'){stkTool=b.dataset.t;$$('[data-tool]').forEach(x=>x.hidden=x.dataset.tool!==stkTool);$$('[data-act="stktool"]').forEach(x=>x.classList.toggle('pri',x.dataset.t===stkTool));}
-  else if(a==='stkcheck'){stkParsed=stkParse($('#stkpaste').value);$('#stkprev').innerHTML=stkPreviewHtml(stkParsed);}
-  else if(a==='stkcheckv'){const box=$('#stkprev2'),key=fhKey();
-    const rows=stkParseV($('#stkpastev').value);stkParsed=null;
-    if(!key){box.innerHTML='<div class="dn">ต้องใส่ Finnhub API key ก่อน</div>';return;}
-    box.innerHTML='<div class="note">กำลังดึงราคา…</div>';
-    (async()=>{let stop='';
-      for(const r of rows){if(r.err||stop)continue;
-        try{const j=await fetchQuote(r.sym,key);
-          if(!(j&&j.c>0)){r.err='ไม่พบราคาของสัญลักษณ์นี้';continue;}
-          r.units=+(r.value/j.c).toFixed(6);r.cost=+((r.value-r.pl)/r.units).toFixed(4);r.price=j.c;
-          r.mode=(stocks().find(s=>s.sym===r.sym)?'อัปเดต':'เพิ่มใหม่')+' (ราคา $'+j.c+')';
-        }catch(e){stop=e.message==='key'?'API key ไม่ถูกต้อง':e.message==='limit'?'เกินโควตาฟรี รอสักครู่แล้วลองใหม่':'ดึงราคาไม่สำเร็จ';r.err=stop;}}
-      rows.forEach(r=>{if(stop&&!r.err)r.err=stop;});
-      stkParsed=rows;box.innerHTML=stkPreviewHtml(rows)+'<div class="note" style="margin-top:6px">จำนวนหุ้นคำนวณจากราคาตลาดขณะนี้ อาจต่างจากในแอปเล็กน้อย</div>';})();}
-  else if(a==='stkimport'){const rows=(stkParsed||[]).filter(r=>!r.err);if(!rows.length)return;snapshot(['settings']);
-    rows.forEach(r=>{const ex=stocks().find(s=>s.sym===r.sym);if(ex){ex.units=r.units;if(r.cost!=null)ex.cost=r.cost;}else stocks().push({id:uid('k'),sym:r.sym,units:r.units,cost:r.cost,watch:true});});
-    stkParsed=null;markDirty('settings');render();refreshQuotes();toast('นำเข้า '+rows.length+' ตัวแล้ว',true);}
-  else if(a==='stkbuy'){const sym=$('#buysym').value,n=parseFloat($('#buyu').value),p=parseFloat($('#buyp').value),m=$('#buymsg');
-    const s=stocks().find(x=>x.sym===sym);
-    if(!s){m.textContent='ยังไม่มีหุ้นให้เลือก กรุณาเพิ่มหุ้นก่อน';return;}
-    if(!(n>0)||!(p>0)){m.textContent='ใส่จำนวนหุ้นและราคาที่ซื้อ (มากกว่า 0) ให้ครบ';return;}
-    snapshot(['settings']);const u0=parseFloat(s.units)>0?parseFloat(s.units):0,c0=parseFloat(s.cost)>0?parseFloat(s.cost):p;
-    s.units=+(u0+n).toFixed(8);s.cost=+(((u0*c0)+n*p)/(u0+n)).toFixed(4);markDirty('settings');render();toast('บันทึกการซื้อ '+sym+' แล้ว (ทุนเฉลี่ย $'+s.cost+')',true);}
-});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='pmsel'){planMonth=+t.value;render();}});
 let invCtx=null;
 function viewInv(){
-  const live=stkLive();
-  const T=investTable(S,live);
+  const T=investTable(S);
   const st=S.settings;
   const names=T.rows.map(r=>r.name);
   const port=st.dashPort&&names.some(n=>norm(n)===norm(st.dashPort))?st.dashPort:(names[0]||'');
@@ -1324,28 +1064,23 @@ function viewInv(){
   const rep=S.tx.filter(t=>t.type==='invest'&&(!from||(t.date||'')>=from)&&(!to||(t.date||'')<=to)&&(st.invPort==='ทั้งหมด'||norm(t.name)===norm(st.invPort)))
     .sort((a,b)=>(a.date||'')<(b.date||'')?-1:1);
   const buy=sum(rep.filter(t=>t.side!=='ขาย').map(t=>t.amount)),sell=sum(rep.filter(t=>t.side==='ขาย').map(t=>t.amount));
-  invCtx={T,port,liveV:live?live[norm(stkPortName())]:null};
+  invCtx={T,port};
   const hasCur=T.rows.some(r=>r.current!=null);
   return `<div class="stack"><div class="banner">Dashboard การลงทุน</div>
-  ${stockHero()}
-  ${stockListCard()}
-  ${stockManage()}
-  ${stockHistCard()}
-  <h2 class="sect">ภาพรวมการลงทุนทั้งหมด (บาท)</h2>
   <div class="kpis">
     <div class="kpi"><h3>ลงทุนรวมทั้งหมด</h3><div class="big">${fmt(T.totInvested)}</div><small>ซื้อ − ขาย ทุกรายการ</small></div>
     <div class="kpi"><h3>มูลค่าปัจจุบัน</h3><div class="big">${hasCur?fmt(T.totCurrent):'-'}</div><small>กรอกแล้ว ${T.coverage} รายการ</small></div>
     <div class="kpi"><h3>กำไร / ขาดทุน %</h3><div class="big">${T.pct==null?'-':(T.pct*100).toFixed(2)+'%'}</div><small>คำนวณเฉพาะรายการที่กรอกมูลค่าแล้ว</small></div></div>
   <div class="two">
-   <section class="card"><div class="hd"><h2>กรอกมูลค่าสินทรัพย์อื่น (ทอง กองทุน ฯลฯ)</h2><button class="b pri" data-act="addpf">+ เพิ่มมูลค่า</button></div>
+   <section class="card"><div class="hd"><h2>กรอกมูลค่าการเงินลงทุนของเรา</h2><button class="b pri" data-act="addpf">+ เพิ่มมูลค่า</button></div>
     <div class="scroller"><table class="tx"><thead><tr><th>วันที่กรอก</th><th>ชื่อรายการ</th><th>มูลค่าปัจจุบัน</th><th></th></tr></thead><tbody>
     <datalist id="dl-pf">${names.map(n=>`<option value="${h(n)}">`).join('')}</datalist>
     ${S.pf.map(p=>`<tr><td><input type="date" value="${h(p.date||'')}" data-b="pf" data-f="date" data-id="${p.id}" aria-label="วันที่กรอก"></td><td><input type="text" list="dl-pf" value="${h(p.name)}" data-b="pf" data-f="name" data-id="${p.id}" aria-label="ชื่อรายการ"></td><td><input type="number" step="any" value="${p.value==null?'':p.value}" data-b="pf" data-f="value" data-id="${p.id}" aria-label="มูลค่าปัจจุบัน"></td><td><button class="ico" data-act="delpf" data-id="${p.id}" title="ลบ">×</button></td></tr>`).join('')}
     </tbody></table></div>${S.pf.length?'':'<div class="empty">ยังไม่ได้กรอกมูลค่าปัจจุบัน กด “+ เพิ่มมูลค่า”</div>'}
-    <div class="bd note">ใช้ค่าล่าสุดตามวันที่กรอกของแต่ละรายการ เป็นมูลค่าปัจจุบัน · แถว “${h(stkPortName())}” ใช้ค่าจากพอร์ตหุ้นอัตโนมัติ ไม่ต้องกรอก</div></section>
+    <div class="bd note">ใช้ค่าล่าสุดตามวันที่กรอกของแต่ละรายการ เป็นมูลค่าปัจจุบัน</div></section>
    <section class="card"><div class="hd"><h2>มูลค่าเงินลงทุน เทียบมูลค่าปัจจุบัน</h2></div>
     <div class="scroller"><table class="t-inv"><thead><tr><th>ชื่อรายการ</th><th>จำนวนเงินลงทุน</th><th>มูลค่าปัจจุบัน</th><th>Cap Gain/Lost</th></tr></thead><tbody>
-    ${T.rows.map(r=>`<tr><td class="nm">${h(r.name)}${live&&norm(r.name)===norm(stkPortName())?' <span class="note">· ประมาณ จากพอร์ตหุ้น</span>':''}</td><td class="n">${fmt(r.invested)}</td><td class="n">${r.current==null?'-':fmt(r.current)}</td><td class="n" style="color:${r.gain==null?'inherit':r.gain>=0?'var(--good)':'var(--bad)'}">${r.gain==null?'-':(r.gain>=0?'+':'')+fmt(r.gain)}</td></tr>`).join('')}
+    ${T.rows.map(r=>`<tr><td class="nm">${h(r.name)}</td><td class="n">${fmt(r.invested)}</td><td class="n">${r.current==null?'-':fmt(r.current)}</td><td class="n" style="color:${r.gain==null?'inherit':r.gain>=0?'var(--good)':'var(--bad)'}">${r.gain==null?'-':(r.gain>=0?'+':'')+fmt(r.gain)}</td></tr>`).join('')}
     <tr class="sum"><td>รวม</td><td class="n">${fmt(T.totInvested)}</td><td class="n">${hasCur?fmt(T.totCurrent):'-'}</td><td></td></tr></tbody></table></div></section>
   </div>
   <div class="two">
@@ -1365,7 +1100,6 @@ function viewInv(){
   </div>`;
 }
 function afterInv(){
-  stocksAfter();drawStkHist();
   if(!invCtx)return;
   const {T,port}=invCtx;
   const hasCur=T.rows.some(r=>r.current!=null);
